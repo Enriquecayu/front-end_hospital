@@ -3,15 +3,15 @@
 // ==========================================================================
 
 document.addEventListener('DOMContentLoaded', () => {
-    
+
     // --- 1. CAPTURA DE ELEMENTOS DEL DOM ---
     const modal = document.getElementById('modalDonacion');
     const btnAbrirModal = document.getElementById('btnAbrirModal');
     const btnCerrarModal = document.getElementById('btnCerrarModal');
-    
+
     const radioPersona = document.getElementById('radioPersona');
     const radioEmpresa = document.getElementById('radioEmpresa');
-    
+
     const camposPersona = document.getElementById('camposPersona');
     const camposEmpresa = document.getElementById('camposEmpresa');
     const formDonacion = document.getElementById('formDonacion');
@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnAbrirModal) {
         btnAbrirModal.addEventListener('click', () => {
             modal.classList.add('mostrar');
-            document.body.style.overflow = 'hidden'; 
+            document.body.style.overflow = 'hidden';
         });
     }
 
@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function cerrarModal() {
         modal.classList.remove('mostrar');
-        document.body.style.overflow = 'auto'; 
+        document.body.style.overflow = 'auto';
     }
 
     // --- 3. COMPORTAMIENTO DINÁMICO DEL FORMULARIO ---
@@ -49,35 +49,35 @@ document.addEventListener('DOMContentLoaded', () => {
         if (radioPersona.checked) {
             camposPersona.style.display = 'block';
             camposEmpresa.style.display = 'none';
-            if(document.getElementById('nombreEmpresa')) {
+            if (document.getElementById('nombreEmpresa')) {
                 document.getElementById('nombreEmpresa').value = '';
                 document.getElementById('nombreEmpresa').removeAttribute('required');
             }
-            if(document.getElementById('nombreCompleto')) document.getElementById('nombreCompleto').setAttribute('required', 'true');
-            if(document.getElementById('dni')) document.getElementById('dni').setAttribute('required', 'true');
-            if(document.getElementById('genero')) document.getElementById('genero').setAttribute('required', 'true');
+            if (document.getElementById('nombreCompleto')) document.getElementById('nombreCompleto').setAttribute('required', 'true');
+            if (document.getElementById('dni')) document.getElementById('dni').setAttribute('required', 'true');
+            if (document.getElementById('genero')) document.getElementById('genero').setAttribute('required', 'true');
         } else if (radioEmpresa.checked) {
             camposEmpresa.style.display = 'block';
             camposPersona.style.display = 'none';
-            if(document.getElementById('nombreCompleto')) {
+            if (document.getElementById('nombreCompleto')) {
                 document.getElementById('nombreCompleto').value = '';
                 document.getElementById('nombreCompleto').removeAttribute('required');
             }
-            if(document.getElementById('dni')) {
+            if (document.getElementById('dni')) {
                 document.getElementById('dni').value = '';
                 document.getElementById('dni').removeAttribute('required');
             }
-            if(document.getElementById('fechaNacimiento')) document.getElementById('fechaNacimiento').value = '';
-            if(document.getElementById('genero')) {
+            if (document.getElementById('fechaNacimiento')) document.getElementById('fechaNacimiento').value = '';
+            if (document.getElementById('genero')) {
                 document.getElementById('genero').selectedIndex = 0;
                 document.getElementById('genero').removeAttribute('required');
             }
-            if(document.getElementById('nombreEmpresa')) document.getElementById('nombreEmpresa').setAttribute('required', 'true');
+            if (document.getElementById('nombreEmpresa')) document.getElementById('nombreEmpresa').setAttribute('required', 'true');
         }
     }
 
-    if(radioPersona && radioPersona.checked) {
-        if(document.getElementById('genero')) document.getElementById('genero').setAttribute('required', 'true');
+    if (radioPersona && radioPersona.checked) {
+        if (document.getElementById('genero')) document.getElementById('genero').setAttribute('required', 'true');
     }
 
     // --- 4. ENVÍO DE DATOS Y GENERACIÓN DEL COMPROBANTE PDF ---
@@ -87,13 +87,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const correoInput = document.getElementById('correo').value;
             try {
-                const checkRes = await fetch(`/api/donaciones/verificar?correo=${correoInput}`);
+                const checkRes = await fetch(`${CONFIG.API_BASE_URL}/donaciones/verificar?correo=${correoInput}`);
                 const status = await checkRes.json();
-                
+
                 if (status.tienePendiente) {
                     modal.classList.remove('mostrar');
                     document.body.style.overflow = 'auto';
-                    
+
                     setTimeout(() => {
                         Swal.fire({
                             icon: 'error',
@@ -108,7 +108,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             }
                         });
                     }, 100);
-                    
+
                     return;
                 }
             } catch (err) {
@@ -118,15 +118,15 @@ document.addEventListener('DOMContentLoaded', () => {
             const tipoDonante = radioPersona.checked ? 'persona' : 'empresa';
             const correo = document.getElementById('correo').value;
             const telefono = document.getElementById('telefono').value;
-            const cantidad = document.getElementById('cantidad')?.value || 0; // NUEVO
+            const cantidad = document.getElementById('cantidad')?.value || 0;
             const generoSelect = document.getElementById('genero')?.value || null;
-            const ocultarNombreWeb = checkAnonimo ? checkAnonimo.checked : false; 
-            
+            const ocultarNombreWeb = checkAnonimo ? checkAnonimo.checked : false;
+
             const checkboxes = document.querySelectorAll('input[name="categorias"]:checked');
             const categoriasSeleccionadas = Array.from(checkboxes).map(cb => {
                 return cb.parentNode.querySelector('span')?.innerText || cb.value;
             });
-            
+
             const categoriaFinal = categoriasSeleccionadas.length > 0 ? categoriasSeleccionadas.join(', ') : 'General';
 
             const datosDonacion = {
@@ -140,11 +140,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 genero: generoSelect,
                 categoria: categoriaFinal,
                 ocultarNombre: ocultarNombreWeb,
-                cantidad: cantidad // NUEVO
+                cantidad: cantidad
             };
 
             try {
-                const respuesta = await fetch('/api/donaciones', {
+                const respuesta = await fetch(`${CONFIG.API_BASE_URL}/donaciones`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(datosDonacion)
@@ -186,7 +186,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                         cargarImagenComoBase64('./img/logo.jpg')
                             .then((logoBase64) => {
-                                window.logoBase64 = logoBase64; // Guardar globalmente
+                                window.logoBase64 = logoBase64;
                                 doc.saveGraphicsState();
                                 doc.setGState(new doc.GState({ opacity: 0.25 }));
                                 doc.addImage(logoBase64, 'JPEG', 45, 80, 120, 105);
@@ -201,13 +201,13 @@ document.addEventListener('DOMContentLoaded', () => {
                         function armarContenidoPDF(documento, datos, tipo) {
                             documento.setFont("helvetica", "bold");
                             documento.setFontSize(22);
-                            documento.setTextColor(74, 44, 53); 
+                            documento.setTextColor(74, 44, 53);
                             documento.text("HOSPITAL LUIS A. GÜEMES", 105, 25, { align: "center" });
 
                             documento.setFontSize(14);
                             documento.setTextColor(100, 100, 100);
                             documento.text("Comprobante de Intención de Donación", 105, 35, { align: "center" });
-                            
+
                             documento.setDrawColor(74, 44, 53);
                             documento.setLineWidth(0.5);
                             documento.line(20, 42, 190, 42);
@@ -224,24 +224,24 @@ document.addEventListener('DOMContentLoaded', () => {
                             documento.text(documentoTexto, 20, 75);
                             documento.text(`Correo Electrónico: ${datos.correo}`, 20, 85);
                             documento.text(`Teléfono de Contacto: ${datos.telefono}`, 20, 95);
-                            
+
                             documento.saveGraphicsState();
                             documento.setGState(new documento.GState({ opacity: 0.3 }));
                             documento.setFillColor(244, 244, 244);
                             documento.rect(20, 105, 170, 40, "F");
                             documento.restoreGraphicsState();
-                            
+
                             documento.setFont("helvetica", "bold");
                             documento.text("Detalle de los Insumos / Categorías Comprometidas:", 25, 115);
                             documento.setFont("helvetica", "normal");
                             documento.text(`- Categoría: ${datos.categoria}`, 25, 125);
-                            documento.text(`- Cantidad: ${datos.cantidad} unidades`, 25, 135); // NUEVO
+                            documento.text(`- Cantidad: ${datos.cantidad} unidades`, 25, 135);
 
                             documento.setFont("helvetica", "bold");
                             documento.setFontSize(14);
                             documento.setTextColor(74, 44, 53);
                             documento.text("Pasos a seguir para concretar la donación:", 20, 160);
-                            
+
                             documento.setFontSize(11);
                             documento.setTextColor(60, 60, 60);
                             const pasos = [
@@ -281,14 +281,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
 
                     formDonacion.reset();
-                    alternarCamposFormulario(); 
+                    alternarCamposFormulario();
                     cerrarModal();
 
                 } else {
                     Swal.fire({
                         icon: 'error',
                         title: 'No se puede procesar',
-                        text: resultado.error, 
+                        text: resultado.error,
                         confirmButtonColor: '#4a2c35'
                     });
                 }
@@ -313,7 +313,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnPersonal) {
         btnPersonal.addEventListener('click', (e) => {
             e.preventDefault();
-            e.stopPropagation(); 
+            e.stopPropagation();
             Swal.fire({
                 title: 'Acceso Administrativo',
                 text: 'Ingrese la contraseña de acceso del personal:',
@@ -321,35 +321,35 @@ document.addEventListener('DOMContentLoaded', () => {
                 showCancelButton: true,
                 confirmButtonText: 'Ingresar',
                 cancelButtonText: 'Cancelar',
-                confirmButtonColor: '#4a2c35', 
+                confirmButtonColor: '#4a2c35',
                 cancelButtonColor: '#6c757d',
                 inputPlaceholder: 'Contraseña corporativa',
                 inputValidator: (value) => { if (!value) return '¡Por favor, ingrese la clave de seguridad!'; }
             }).then((result) => {
                 if (result.isConfirmed) {
-                    fetch('/api/verificar-acceso', {
+                    fetch(`${CONFIG.API_BASE_URL}/verificar-acceso`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ clave: result.value })
                     })
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.accesoConcedido) {
-                            Swal.fire({
-                                icon: 'success',
-                                title: '¡Acceso Concedido!',
-                                text: 'Redirigiendo al Panel de Gestión...',
-                                showConfirmButton: false,
-                                timer: 2000
-                            }).then(() => { window.location.href = "admin.html"; });
-                        } else {
-                            Swal.fire({ icon: 'error', title: 'Acceso Denegado', text: 'Contraseña incorrecta.' });
-                        }
-                    })
-                    .catch(err => {
-                        console.error("Error al conectar con el servidor:", err);
-                        Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudo contactar al servidor.' });
-                    });
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.accesoConcedido) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: '¡Acceso Concedido!',
+                                    text: 'Redirigiendo al Panel de Gestión...',
+                                    showConfirmButton: false,
+                                    timer: 2000
+                                }).then(() => { window.location.href = "admin.html"; });
+                            } else {
+                                Swal.fire({ icon: 'error', title: 'Acceso Denegado', text: 'Contraseña incorrecta.' });
+                            }
+                        })
+                        .catch(err => {
+                            console.error("Error al conectar con el servidor:", err);
+                            Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudo contactar al servidor.' });
+                        });
                 }
             });
         });
@@ -388,9 +388,9 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             if (!tablaHistorialCuerpo) return;
             tablaHistorialCuerpo.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:20px;">Cargando historial...</td></tr>';
-            const respuesta = await fetch('/api/donaciones/aprobadas');
+            const respuesta = await fetch(`${CONFIG.API_BASE_URL}/donaciones/aprobadas`);
             const donaciones = await respuesta.json();
-            tablaHistorialCuerpo.innerHTML = ''; 
+            tablaHistorialCuerpo.innerHTML = '';
             if (donaciones.length === 0) {
                 tablaHistorialCuerpo.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:20px; color:#666;">Aún no hay donaciones aprobadas.</td></tr>';
                 return;
